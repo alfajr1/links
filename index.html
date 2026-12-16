@@ -25,7 +25,7 @@
     font-family:"Noto Kufi Arabic","Noto Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
     color:var(--text);
     background:var(--bg);
-    padding:calc(30px + env(safe-area-inset-top)) 16px calc(58px + env(safe-area-inset-bottom));
+    padding:calc(30px + env(safe-area-inset-top)) 16px calc(30px + env(safe-area-inset-bottom));
     overflow-x:hidden;
     -webkit-font-smoothing:antialiased;
     transition:background .55s ease,color .35s ease;
@@ -151,21 +151,6 @@
   }
   .wide .mark{width:98px;height:98px;bottom:-36px;inset-inline-end:-4px}
 
-  /* ---------- مفتاح المعاينة ---------- */
-  .picker{
-    position:fixed;z-index:9;inset-inline:0;
-    bottom:calc(12px + env(safe-area-inset-bottom));
-    display:flex;justify-content:center;gap:6px;
-    pointer-events:none;
-  }
-  .picker button{
-    pointer-events:auto;font-family:inherit;font-size:12px;font-weight:600;
-    padding:6px 12px;border-radius:999px;cursor:pointer;
-    background:var(--pick-bg);border:1px solid var(--pick-line);color:var(--pick-ink);
-    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
-    transition:background .25s,color .25s,border-color .25s;
-  }
-  .picker button.on{background:var(--pick-on-bg);color:var(--pick-on);border-color:var(--pick-on-line)}
 
   /* ============================================================
      ليل — سما غامقة ونجوم بتلمع
@@ -186,9 +171,6 @@
     --avatar-ring:rgba(231,196,107,.55);
     --avatar-ink:var(--gold);
     --avatar-shadow:0 0 0 7px rgba(231,196,107,.07),0 14px 32px rgba(0,0,0,.45);
-    --pick-bg:rgba(9,14,30,.55);--pick-line:rgba(255,255,255,.14);
-    --pick-ink:rgba(240,245,255,.72);
-    --pick-on:#ffffff;--pick-on-bg:rgba(255,255,255,.16);--pick-on-line:transparent;
   }
 
   /* ============================================================
@@ -210,9 +192,6 @@
     --avatar-ring:rgba(231,196,107,.8);
     --avatar-ink:var(--gold);
     --avatar-shadow:0 0 0 7px rgba(231,196,107,.06),0 14px 32px rgba(0,0,0,.5);
-    --pick-bg:rgba(20,15,6,.6);--pick-line:rgba(231,196,107,.35);
-    --pick-ink:rgba(244,229,189,.75);
-    --pick-on:#f7ecc9;--pick-on-bg:rgba(231,196,107,.18);--pick-on-line:rgba(231,196,107,.6);
   }
 
   /* ============================================================
@@ -233,9 +212,6 @@
     --avatar-ring:rgba(198,222,255,.55);
     --avatar-ink:#cfe1ff;
     --avatar-shadow:0 0 0 7px rgba(198,222,255,.06),0 14px 32px rgba(0,0,0,.5);
-    --pick-bg:rgba(10,18,32,.55);--pick-line:rgba(190,215,255,.18);
-    --pick-ink:rgba(234,241,255,.72);
-    --pick-on:#ffffff;--pick-on-bg:rgba(190,215,255,.18);--pick-on-line:transparent;
   }
 
   /* ============================================================
@@ -256,9 +232,6 @@
     --avatar-ring:rgba(186,146,54,.5);
     --avatar-ink:#8a6a1e;
     --avatar-shadow:0 8px 22px rgba(150,115,40,.18);
-    --pick-bg:rgba(255,255,255,.78);--pick-line:rgba(26,22,16,.10);
-    --pick-ink:rgba(26,22,16,.60);
-    --pick-on:#1a1610;--pick-on-bg:rgba(26,22,16,.08);--pick-on-line:rgba(26,22,16,.16);
   }
 
   body[data-theme="gold"] .badge svg{fill:var(--gold)}
@@ -350,12 +323,6 @@
 
 </main>
 
-<div class="picker" role="group" aria-label="معاينة الثيم">
-  <button type="button" data-set="night">ليل</button>
-  <button type="button" data-set="gold">ذهبي</button>
-  <button type="button" data-set="storm">عاصفة</button>
-  <button type="button" data-set="day">نهار</button>
-</div>
 
 <script>
 (function(){
@@ -382,28 +349,9 @@
     document.body.setAttribute("data-theme", name);
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) { meta.setAttribute("content", metaColor[name]); }
-    var btns = document.querySelectorAll(".picker button");
-    for (var i = 0; i < btns.length; i++) {
-      var on = btns[i].getAttribute("data-set") === name;
-      if (on) { btns[i].classList.add("on"); } else { btns[i].classList.remove("on"); }
-      btns[i].setAttribute("aria-pressed", on ? "true" : "false");
-    }
   }
 
-  var fromUrl = null;
-  try { fromUrl = new URLSearchParams(location.search).get("theme"); } catch (e) {}
-  var saved = null;
-  try { saved = localStorage.getItem("dehaby-theme"); } catch (e) {}
-  apply(fromUrl || saved || THEME);
-
-  var btns = document.querySelectorAll(".picker button");
-  for (var b = 0; b < btns.length; b++) {
-    btns[b].addEventListener("click", function(){
-      var n = this.getAttribute("data-set");
-      try { localStorage.setItem("dehaby-theme", n); } catch (e) {}
-      apply(n);
-    });
-  }
+  apply(THEME);
 
   if (HIDDEN.length) {
     var tiles = document.querySelectorAll(".tile");
