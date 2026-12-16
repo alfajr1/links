@@ -3,75 +3,443 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#111513">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0a1029">
 <title>الدهبي</title>
+<meta name="description" content="روابط الدهبي في مكان واحد.">
 <style>
-  :root {
-    --bg: #111513; --card: #181d1a; --card2: #1d2320; --line: #29302b;
-    --text: #f3f6f4; --dim: #9ba79f; --gold: #e7c46b;
+  /* ============================================================
+     الثيمات: ليل · ذهبي · عاصفة · نهار
+     الثيم الافتراضي بيتحدد من المتغير THEME آخر الملف.
+     ============================================================ */
+  :root{
+    --gold:#e7c46b;
+    --brand:#ffffff;
+    --r:22px;
   }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); }
-  body {
-    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", sans-serif;
-    min-height: 100vh; min-height: 100dvh;
-    padding: max(28px, env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom));
-    display: flex; flex-direction: column; justify-content: center;
-    max-width: 520px; margin: 0 auto;
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    min-height:100vh;min-height:100dvh;
+    display:flex;flex-direction:column;justify-content:center;
+    font-family:"Noto Kufi Arabic","Noto Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+    color:var(--text);
+    background:var(--bg);
+    padding:calc(30px + env(safe-area-inset-top)) 16px calc(58px + env(safe-area-inset-bottom));
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+    transition:background .55s ease,color .35s ease;
   }
-  header { text-align: center; margin-bottom: 26px; }
-  .name { font-size: 30px; line-height: 1.2; margin: 0; font-weight: 800; letter-spacing: .3px; }
-  .rule { width: 46px; height: 3px; border-radius: 2px; background: var(--gold); margin: 12px auto 0; }
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  .tile {
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 13px;
-    min-height: 132px; padding: 20px 10px; border-radius: 20px;
-    background: var(--card); border: 1px solid var(--line); text-decoration: none; color: var(--text);
-    transition: transform .12s ease, border-color .12s ease, background .12s ease;
+
+  /* ---------- خلفيات الثيمات ---------- */
+  .bg{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+  #stars,#rain,.glow,.flash{position:absolute;inset:0}
+  #stars,#rain,.flash{display:none}
+  .glow{background:var(--glow)}
+  body[data-theme="night"] #stars,
+  body[data-theme="gold"]  #stars{display:block}
+  body[data-theme="storm"] #rain,
+  body[data-theme="storm"] .flash{display:block}
+
+  #stars i{
+    position:absolute;border-radius:50%;background:var(--star);
+    box-shadow:0 0 6px var(--star-glow);
+    animation:twinkle 3.4s ease-in-out infinite alternate;
   }
-  .tile.wide { grid-column: 1 / -1; min-height: 104px; flex-direction: row; justify-content: flex-start; gap: 16px; padding: 18px 20px; }
-  .tile:active { transform: scale(.975); border-color: var(--gold); background: var(--card2); }
-  .ic {
-    width: 48px; height: 48px; flex: 0 0 48px; display: flex; align-items: center; justify-content: center;
-    border-radius: 14px; background: rgba(255,255,255,.045);
+  @keyframes twinkle{
+    from{opacity:.12;transform:scale(.6)}
+    to{opacity:1;transform:scale(1)}
   }
-  .ic svg { width: 28px; height: 28px; display: block; fill: var(--brand); }
-  .lbl { font-size: 15px; font-weight: 600; line-height: 1.45; text-align: center; }
-  .tile.wide .lbl { text-align: right; flex: 1; }
-  @media (max-width: 340px) {
-    .lbl { font-size: 14px; }
-    .name { font-size: 26px; }
+  #rain{transform:rotate(5deg);transform-origin:top center;inset:-12% -12% 0}
+  #rain i{
+    position:absolute;top:-16vh;width:1px;border-radius:1px;
+    background:linear-gradient(to bottom,rgba(190,215,255,0),rgba(200,224,255,.6));
+    animation:fall linear infinite;
+  }
+  @keyframes fall{to{transform:translateY(132vh)}}
+  .bolts{position:absolute;inset:0;display:none}
+  body[data-theme="storm"] .bolts{display:block}
+  .bolts svg{
+    position:absolute;fill:#d6e6ff;
+    filter:drop-shadow(0 0 10px rgba(190,220,255,.9));
+    animation:bolt 12s ease-out infinite;
+  }
+  .bolts .b1{top:4%;inset-inline-start:9%;width:60px;opacity:.2}
+  .bolts .b2{top:1%;inset-inline-end:13%;width:40px;opacity:.17;animation-delay:.35s}
+  @keyframes bolt{
+    0%,85%{opacity:.16}
+    87%{opacity:1}
+    88.5%{opacity:.85}
+    89%{opacity:.2}
+    90.5%{opacity:.7}
+    92%,100%{opacity:.16}
+  }
+  .flash{
+    background:radial-gradient(120% 65% at 62% 0%,rgba(198,222,255,.9),rgba(198,222,255,.18) 46%,transparent 72%);
+    opacity:0;animation:strike 12s ease-out infinite;
+  }
+  @keyframes strike{
+    0%,86%{opacity:0}
+    87%{opacity:.9}
+    88.5%{opacity:.75}
+    89%{opacity:.12}
+    90.5%{opacity:.55}
+    92%{opacity:0}
+    100%{opacity:0}
+  }
+
+  /* ---------- التنسيق العام ---------- */
+  .wrap{width:100%;max-width:420px;margin:0 auto;position:relative;z-index:2}
+
+  .profile{display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:24px}
+  .avatar{
+    width:90px;height:90px;border-radius:50%;display:grid;place-items:center;
+    background:var(--avatar-bg);border:1.5px solid var(--avatar-ring);
+    box-shadow:var(--avatar-shadow);
+  }
+  .avatar span{
+    font-size:38px;font-weight:800;line-height:1;color:var(--avatar-ink);
+    transform:translateY(-2px);
+  }
+  h1{margin:15px 0 0;font-size:27px;font-weight:800;line-height:1.2;letter-spacing:.2px}
+  .tag{margin:8px 0 0;font-size:13.5px;font-weight:500;color:var(--dim)}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+  .tile{
+    position:relative;overflow:hidden;
+    display:flex;flex-direction:column;align-items:flex-start;gap:12px;
+    min-height:114px;padding:15px 15px 14px;
+    border-radius:var(--r);
+    background:var(--tile-bg);
+    border:1px solid var(--tile-line);
+    box-shadow:var(--tile-shadow);
+    text-decoration:none;color:inherit;
+    transition:transform .16s ease,box-shadow .25s ease,border-color .25s ease,background .45s ease;
+  }
+  .tile:active{transform:scale(.972)}
+  @media (hover:hover){
+    .tile:hover{transform:translateY(-2px);border-color:var(--tile-line-hot)}
+  }
+
+  .tile.wide{
+    grid-column:1 / -1;
+    flex-direction:row;align-items:center;gap:14px;
+    min-height:0;padding:16px 18px;
+    border-radius:24px;
+  }
+
+  .badge{
+    width:42px;height:42px;flex:0 0 42px;border-radius:13px;
+    display:grid;place-items:center;
+    background:var(--badge-bg);border:1px solid var(--badge-line);
+  }
+  .badge svg{width:22px;height:22px;fill:var(--brand)}
+
+  .txt{display:flex;flex-direction:column;gap:3px;min-width:0}
+  .lbl{font-size:15px;font-weight:700;line-height:1.3}
+  .wide .lbl{font-size:16px}
+  .sub{
+    font-size:11.5px;font-weight:500;color:var(--dim);letter-spacing:.2px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;
+  }
+
+  .mark{
+    position:absolute;bottom:-14px;inset-inline-end:-12px;
+    width:84px;height:84px;
+    fill:currentColor;opacity:var(--mark-opacity);pointer-events:none;
+  }
+  .wide .mark{width:98px;height:98px;bottom:-36px;inset-inline-end:-4px}
+
+  /* ---------- مفتاح المعاينة ---------- */
+  .picker{
+    position:fixed;z-index:9;inset-inline:0;
+    bottom:calc(12px + env(safe-area-inset-bottom));
+    display:flex;justify-content:center;gap:6px;
+    pointer-events:none;
+  }
+  .picker button{
+    pointer-events:auto;font-family:inherit;font-size:12px;font-weight:600;
+    padding:6px 12px;border-radius:999px;cursor:pointer;
+    background:var(--pick-bg);border:1px solid var(--pick-line);color:var(--pick-ink);
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+    transition:background .25s,color .25s,border-color .25s;
+  }
+  .picker button.on{background:var(--pick-on-bg);color:var(--pick-on);border-color:var(--pick-on-line)}
+
+  /* ============================================================
+     ليل — سما غامقة ونجوم بتلمع
+     ============================================================ */
+  body[data-theme="night"]{
+    --bg:radial-gradient(120% 85% at 50% 0%,#16264f 0%,#0b1330 42%,#05070f 100%);
+    --glow:radial-gradient(62% 40% at 50% 0%,rgba(231,196,107,.16),transparent 70%);
+    --star:#ffffff;--star-glow:rgba(255,255,255,.85);
+    --text:#f2f6ff;
+    --dim:rgba(235,241,255,.60);
+    --tile-bg:linear-gradient(155deg,rgba(255,255,255,.10),rgba(255,255,255,.035));
+    --tile-line:rgba(255,255,255,.11);
+    --tile-line-hot:rgba(231,196,107,.5);
+    --tile-shadow:0 10px 26px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.07);
+    --badge-bg:rgba(255,255,255,.95);--badge-line:transparent;
+    --mark-opacity:.075;
+    --avatar-bg:radial-gradient(circle at 32% 26%,#33477f,#0d1631 78%);
+    --avatar-ring:rgba(231,196,107,.55);
+    --avatar-ink:var(--gold);
+    --avatar-shadow:0 0 0 7px rgba(231,196,107,.07),0 14px 32px rgba(0,0,0,.45);
+    --pick-bg:rgba(9,14,30,.55);--pick-line:rgba(255,255,255,.14);
+    --pick-ink:rgba(240,245,255,.72);
+    --pick-on:#ffffff;--pick-on-bg:rgba(255,255,255,.16);--pick-on-line:transparent;
+  }
+
+  /* ============================================================
+     ذهبي — أسود دافئ وخطوط ذهبية
+     ============================================================ */
+  body[data-theme="gold"]{
+    --bg:radial-gradient(110% 80% at 50% 0%,#1d160a 0%,#0a0805 55%,#040302 100%);
+    --glow:radial-gradient(70% 48% at 50% 4%,rgba(231,196,107,.20),transparent 72%);
+    --star:#e7c46b;--star-glow:rgba(231,196,107,.9);
+    --text:#f4e5bd;
+    --dim:rgba(244,229,189,.62);
+    --tile-bg:linear-gradient(160deg,rgba(231,196,107,.075),rgba(231,196,107,.015));
+    --tile-line:rgba(231,196,107,.42);
+    --tile-line-hot:rgba(231,196,107,.85);
+    --tile-shadow:0 12px 28px rgba(0,0,0,.45),inset 0 0 22px rgba(231,196,107,.05);
+    --badge-bg:rgba(231,196,107,.07);--badge-line:rgba(231,196,107,.55);
+    --mark-opacity:.07;
+    --avatar-bg:radial-gradient(circle at 32% 26%,#3b2d11,#100c05 80%);
+    --avatar-ring:rgba(231,196,107,.8);
+    --avatar-ink:var(--gold);
+    --avatar-shadow:0 0 0 7px rgba(231,196,107,.06),0 14px 32px rgba(0,0,0,.5);
+    --pick-bg:rgba(20,15,6,.6);--pick-line:rgba(231,196,107,.35);
+    --pick-ink:rgba(244,229,189,.75);
+    --pick-on:#f7ecc9;--pick-on-bg:rgba(231,196,107,.18);--pick-on-line:rgba(231,196,107,.6);
+  }
+
+  /* ============================================================
+     عاصفة — مطر وبرق
+     ============================================================ */
+  body[data-theme="storm"]{
+    --bg:linear-gradient(180deg,#0a1220 0%,#152132 46%,#070b12 100%);
+    --glow:radial-gradient(60% 40% at 50% 0%,rgba(140,180,240,.14),transparent 72%);
+    --text:#eaf1ff;
+    --dim:rgba(225,235,255,.60);
+    --tile-bg:linear-gradient(155deg,rgba(150,185,245,.14),rgba(120,150,210,.05));
+    --tile-line:rgba(165,195,245,.22);
+    --tile-line-hot:rgba(198,222,255,.6);
+    --tile-shadow:0 10px 26px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08);
+    --badge-bg:rgba(255,255,255,.95);--badge-line:transparent;
+    --mark-opacity:.075;
+    --avatar-bg:radial-gradient(circle at 32% 26%,#2c3f60,#0c1422 78%);
+    --avatar-ring:rgba(198,222,255,.55);
+    --avatar-ink:#cfe1ff;
+    --avatar-shadow:0 0 0 7px rgba(198,222,255,.06),0 14px 32px rgba(0,0,0,.5);
+    --pick-bg:rgba(10,18,32,.55);--pick-line:rgba(190,215,255,.18);
+    --pick-ink:rgba(234,241,255,.72);
+    --pick-on:#ffffff;--pick-on-bg:rgba(190,215,255,.18);--pick-on-line:transparent;
+  }
+
+  /* ============================================================
+     نهار — فاتح ودافي
+     ============================================================ */
+  body[data-theme="day"]{
+    --bg:linear-gradient(180deg,#fdfaf3 0%,#f3ead9 100%);
+    --glow:radial-gradient(70% 45% at 50% 0%,rgba(226,190,110,.35),transparent 70%);
+    --text:#1a1610;
+    --dim:rgba(26,22,16,.58);
+    --tile-bg:#ffffff;
+    --tile-line:rgba(26,22,16,.07);
+    --tile-line-hot:rgba(190,150,60,.55);
+    --tile-shadow:0 8px 22px rgba(122,96,48,.12);
+    --badge-bg:rgba(26,22,16,.05);--badge-line:transparent;
+    --mark-opacity:.055;
+    --avatar-bg:linear-gradient(160deg,#fff8e7,#e9d7a9);
+    --avatar-ring:rgba(186,146,54,.5);
+    --avatar-ink:#8a6a1e;
+    --avatar-shadow:0 8px 22px rgba(150,115,40,.18);
+    --pick-bg:rgba(255,255,255,.78);--pick-line:rgba(26,22,16,.10);
+    --pick-ink:rgba(26,22,16,.60);
+    --pick-on:#1a1610;--pick-on-bg:rgba(26,22,16,.08);--pick-on-line:rgba(26,22,16,.16);
+  }
+
+  body[data-theme="gold"] .badge svg{fill:var(--gold)}
+
+  @media (max-width:350px){
+    h1{font-size:24px}
+    .lbl{font-size:14px}
+    .tile{min-height:104px;padding:13px 12px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none!important;transition:none!important}
   }
 </style>
 </head>
-<body>
-<header>
-  <h1 class="name">الدهبي</h1>
-  <div class="rule"></div>
-</header>
+<body data-theme="night">
 
-<main class="grid">
-    <a class="tile wide" href="https://t.me/al_dahabi01273485811" target="_blank" rel="noopener noreferrer" aria-label="انضم على تليجرام">
-      <span class="ic" style="--brand:#29A9EB"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg></span>
-      <span class="lbl">انضم على تليجرام</span>
+<div class="bg" aria-hidden="true">
+  <div class="glow"></div>
+  <div id="stars"></div>
+  <div id="rain"></div>
+  <div class="bolts" aria-hidden="true">
+    <svg class="b1" viewBox="0 0 24 24"><path d="M13.5 2 4 13.2h6.1L8.6 22 20 10.4h-6.6z"/></svg>
+    <svg class="b2" viewBox="0 0 24 24"><path d="M13.5 2 4 13.2h6.1L8.6 22 20 10.4h-6.6z"/></svg>
+  </div>
+  <div class="flash"></div>
+</div>
+
+<main class="wrap">
+
+  <header class="profile">
+    <div class="avatar" aria-hidden="true"><span>د</span></div>
+    <h1>الدهبي</h1>
+    <p class="tag">كل روابطي في مكان واحد</p>
+  </header>
+
+  <nav class="grid" aria-label="روابط">
+
+    <a class="tile wide" href="https://t.me/al_dahabi01273485811" target="_blank" rel="noopener noreferrer"
+       aria-label="تليجرام" style="--brand:#29A9EB">
+      <span class="badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg></span>
+      <span class="txt">
+        <span class="lbl">تليجرام</span>
+        <span class="sub"><span dir="ltr">@al_dahabi01273485811</span></span>
+      </span>
+      <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
     </a>
-    <a class="tile" href="https://www.facebook.com/elmostafa90189" target="_blank" rel="noopener noreferrer" aria-label="انضم الى فيسبوك">
-      <span class="ic" style="--brand:#1877F2"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg></span>
-      <span class="lbl">انضم الى فيسبوك</span>
+
+    <a class="tile" href="https://www.facebook.com/elmostafa90189" target="_blank" rel="noopener noreferrer"
+       aria-label="فيسبوك" style="--brand:#1877F2">
+      <span class="badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg></span>
+      <span class="txt">
+        <span class="lbl">فيسبوك</span>
+        <span class="sub"><span dir="ltr">elmostafa90189</span></span>
+      </span>
+      <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg>
     </a>
-    <a class="tile" href="https://www.tiktok.com/@al_dahaby" target="_blank" rel="noopener noreferrer" aria-label="انضم لتيك توك">
-      <span class="ic" style="--brand:#F3F6F4"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></span>
-      <span class="lbl">انضم لتيك توك</span>
+
+    <a class="tile" href="https://www.tiktok.com/@al_dahaby" target="_blank" rel="noopener noreferrer"
+       aria-label="تيك توك" style="--brand:#111111">
+      <span class="badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></span>
+      <span class="txt">
+        <span class="lbl">تيك توك</span>
+        <span class="sub"><span dir="ltr">@al_dahaby</span></span>
+      </span>
+      <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>
     </a>
-    <a class="tile" href="https://wa.me/201273485811" target="_blank" rel="noopener noreferrer" aria-label="راسلنا على الواتساب">
-      <span class="ic" style="--brand:#25D366"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></span>
-      <span class="lbl">راسلنا على الواتساب</span>
+
+    <a class="tile" href="https://wa.me/201273485811" target="_blank" rel="noopener noreferrer"
+       aria-label="واتساب" style="--brand:#25D366">
+      <span class="badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></span>
+      <span class="txt">
+        <span class="lbl">واتساب</span>
+        <span class="sub"><span dir="ltr">+201273485811</span></span>
+      </span>
+      <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
     </a>
-    <a class="tile" href="https://youtube.com/channel/UCs2BKsV4E4UgljC3R000X2g" target="_blank" rel="noopener noreferrer" aria-label="اشترك في اليوتيوب">
-      <span class="ic" style="--brand:#FF0033"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></span>
-      <span class="lbl">اشترك في اليوتيوب</span>
+
+    <a class="tile" href="https://youtube.com/channel/UCs2BKsV4E4UgljC3R000X2g" target="_blank" rel="noopener noreferrer"
+       aria-label="يوتيوب" style="--brand:#FF0033">
+      <span class="badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></span>
+      <span class="txt">
+        <span class="lbl">يوتيوب</span>
+        <span class="sub">قناة يوتيوب</span>
+      </span>
+      <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
     </a>
+
+  </nav>
+
 </main>
+
+<div class="picker" role="group" aria-label="معاينة الثيم">
+  <button type="button" data-set="night">ليل</button>
+  <button type="button" data-set="gold">ذهبي</button>
+  <button type="button" data-set="storm">عاصفة</button>
+  <button type="button" data-set="day">نهار</button>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* =====================================================================
+     الثيم الافتراضي للصفحة — غيّر الكلمة اللي تحت وخلاص:
+       "night" = ليل ونجوم      "gold" = ذهبي بخطوط
+       "storm" = عاصفة وبرق     "day"  = نهار فاتح
+     ===================================================================== */
+  var THEME = "night";
+
+  /* =====================================================================
+     اللينكات اللي عايز تخفيها: اكتب اسمها هنا وخلاص
+     مثال:  var HIDDEN = ["يوتيوب", "تيك توك"];
+     ===================================================================== */
+  var HIDDEN = [];
+
+  var themes = ["night", "gold", "storm", "day"];
+  var metaColor = { night:"#0a1029", gold:"#0a0805", storm:"#0a1220", day:"#f3ead9" };
+
+  function apply(name){
+    if (themes.indexOf(name) === -1) { name = THEME; }
+    document.body.setAttribute("data-theme", name);
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) { meta.setAttribute("content", metaColor[name]); }
+    var btns = document.querySelectorAll(".picker button");
+    for (var i = 0; i < btns.length; i++) {
+      var on = btns[i].getAttribute("data-set") === name;
+      if (on) { btns[i].classList.add("on"); } else { btns[i].classList.remove("on"); }
+      btns[i].setAttribute("aria-pressed", on ? "true" : "false");
+    }
+  }
+
+  var fromUrl = null;
+  try { fromUrl = new URLSearchParams(location.search).get("theme"); } catch (e) {}
+  var saved = null;
+  try { saved = localStorage.getItem("dehaby-theme"); } catch (e) {}
+  apply(fromUrl || saved || THEME);
+
+  var btns = document.querySelectorAll(".picker button");
+  for (var b = 0; b < btns.length; b++) {
+    btns[b].addEventListener("click", function(){
+      var n = this.getAttribute("data-set");
+      try { localStorage.setItem("dehaby-theme", n); } catch (e) {}
+      apply(n);
+    });
+  }
+
+  if (HIDDEN.length) {
+    var tiles = document.querySelectorAll(".tile");
+    for (var t = 0; t < tiles.length; t++) {
+      var lbl = tiles[t].querySelector(".lbl");
+      if (lbl && HIDDEN.indexOf(lbl.textContent.trim()) !== -1) { tiles[t].style.display = "none"; }
+    }
+  }
+
+  /* نجوم ونقط ذهبية — مولّدة بنفس الشكل كل مرة */
+  var seed = 20261216;
+  function rnd(){ seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
+
+  var stars = document.getElementById("stars");
+  if (stars) {
+    var html = "";
+    for (var s = 0; s < 80; s++) {
+      var size = (rnd() * 1.7 + 0.7).toFixed(2);
+      html += '<i style="left:' + (rnd() * 100).toFixed(2) + '%;top:' + (rnd() * 100).toFixed(2) +
+              '%;width:' + size + 'px;height:' + size + 'px;animation-delay:' + (rnd() * 4).toFixed(2) +
+              's;animation-duration:' + (2.6 + rnd() * 3.4).toFixed(2) + 's"></i>';
+    }
+    stars.innerHTML = html;
+  }
+
+  var rain = document.getElementById("rain");
+  if (rain) {
+    var r = "";
+    for (var k = 0; k < 46; k++) {
+      r += '<i style="left:' + (rnd() * 100).toFixed(2) + '%;height:' + (10 + rnd() * 16).toFixed(1) +
+           'vh;animation-delay:-' + (rnd() * 2.2).toFixed(2) + 's;animation-duration:' +
+           (0.75 + rnd() * 0.8).toFixed(2) + 's;opacity:' + (0.18 + rnd() * 0.34).toFixed(2) + '"></i>';
+    }
+    rain.innerHTML = r;
+  }
+})();
+</script>
 </body>
 </html>
